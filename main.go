@@ -15,7 +15,7 @@ import (
 	"net/http"
 	"net/smtp"
 	"os"
-	"path/filepath"
+	"path"
 	"strconv"
 	"strings"
 	"sync"
@@ -145,14 +145,15 @@ func main() {
 	if sub, err := fs.Sub(staticFS, "css"); err == nil {
 		r.StaticFS("/css", http.FS(sub))
 	}
+	r.StaticFile("/favicon.ico", "html/favicon.ico")
 	// 动态图像处理路由，支持 q (quality) 参数
 	r.GET("/images/*filepath", func(c *gin.Context) {
-		path := c.Param("filepath")
+		filepathParam := c.Param("filepath")
 		qStr := c.Query("q")
 
 		// 移除开头的斜杠
-		cleanPath := strings.TrimPrefix(path, "/")
-		fullPath := filepath.Join("html/images", cleanPath)
+		cleanPath := strings.TrimPrefix(filepathParam, "/")
+		fullPath := path.Join("html/images", cleanPath)
 
 		// 1. 基础检查：获取文件信息
 		f, err := embeddedFiles.Open(fullPath)
@@ -180,7 +181,7 @@ func main() {
 		}
 
 		// 3. 仅对 .jpg 或 .jpeg 执行压缩逻辑
-		ext := strings.ToLower(filepath.Ext(cleanPath))
+		ext := strings.ToLower(path.Ext(cleanPath))
 		if ext == ".jpg" || ext == ".jpeg" {
 			// 尺寸预检：先读取元数据，不解码全图
 			config, _, err := image.DecodeConfig(f)
@@ -193,7 +194,7 @@ func main() {
 					return
 				}
 			}
-			
+
 			// 重置文件指针位置（由于 DecodeConfig 已经读了头部数据）
 			// embed.FS 的文件流不支持 Seek，所以我们需要重新打开文件
 			f.Close()
