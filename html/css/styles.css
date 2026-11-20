@@ -57,16 +57,28 @@ header.scrolled, header.solid {
 }
 
 .logo {
-  font-size: 32px;
+  font-size: 24px;
   font-weight: 900;
   color: white;
   text-decoration: none;
-  letter-spacing: -2px;
+  letter-spacing: -1px;
+  line-height: 1.1;
   transition: color 0.3s;
 }
 
 .logo:hover {
   color: var(--primary) !important;
+}
+
+.logo-sub {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--primary);
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+  margin-top: 2px;
+  opacity: 0.85;
 }
 
 header.scrolled .logo, header.solid .logo {
