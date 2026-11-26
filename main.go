@@ -10,6 +10,7 @@ import (
 	_ "image/gif"
 	"image/jpeg"
 	_ "image/png"
+	"io"
 	"io/fs"
 	"log"
 	"net/http"
@@ -137,6 +138,23 @@ func main() {
 
 	// 从嵌入的文件系统提供静态资源
 	staticFS, _ := fs.Sub(embeddedFiles, "html")
+
+	// 根目录 .txt 文件（微信业务域名校验文件等）直接从嵌入的 html/ 提供
+	r.Use(func(c *gin.Context) {
+		name := strings.TrimPrefix(path.Clean(c.Request.URL.Path), "/")
+		if strings.HasSuffix(name, ".txt") && !strings.Contains(name, "/") {
+			if f, err := embeddedFiles.Open("html/" + name); err == nil {
+				defer f.Close()
+				data, err := io.ReadAll(f)
+				if err == nil {
+					c.Data(http.StatusOK, "text/plain; charset=utf-8", data)
+					c.Abort()
+					return
+				}
+			}
+		}
+		c.Next()
+	})
 
 	// 分别挂载子目录，确保 Gin 处理路径时不会出现双斜杠或找不到文件的问题
 	if sub, err := fs.Sub(staticFS, "js"); err == nil {
